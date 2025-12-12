@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartEdu | The White Knight</title>
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --accent: #3498db;
+            --success: #27ae60;
+            --warning: #f39c12;
+            --danger: #c0392b;
+            --light: #ecf0f1;
+            --white: #ffffff;
+            --font-main: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            font-family: var(--font-main);
+            background-color: #f4f6f7;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* --- WELCOME SCREEN --- */
+        #welcomeScreen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, var(--primary), #1a252f);
+            z-index: 9999;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            color: white;
+            text-align: center;
+        }
+
+        .welcome-card {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            max-width: 400px;
+            width: 90%;
+        }
+
+        .welcome-input {
+            width: 100%;
+            padding: 15px;
+            margin: 20px 0;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 1.1em;
+            box-sizing: border-box;
+            text-align: center;
+        }
+
+        .start-btn {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.2em;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.3s;
+            width: 100%;
+        }
+
+        .start-btn:hover { background: #2980b9; transform: scale(1.05); }
+
+        /* --- MAIN APP (Hidden initially) --- */
+        #appContent {
+            display: none; /* Hidden until name entered */
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* --- HEADER --- */
+        header {
+            background: linear-gradient(135deg, var(--primary), #1a252f);
+            color: var(--white);
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            border-bottom: 5px solid var(--accent);
+        }
+
+        .brand-title {
+            font-size: 2em;
+            margin: 0;
+            font-weight: 800;
+            text-transform: uppercase;
+        }
+
+        .teacher-signature {
+            margin-top: 10px;
+            font-family: 'Courier New', monospace;
+            font-weight: bold;
+            font-size: 1.2em;
+            background: rgba(255,255,255,0.1);
+            display: inline-block;
+            padding: 5px 20px;
+            border-radius: 50px;
+        }
+
+        /* --- CONTAINER --- */
+        .container {
+            max-width: 950px;
+            margin: 20px auto;
+            padding: 0 15px;
+            flex: 1;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        /* --- CONTROLS --- */
+        .grade-filters {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            background: #fff;
+            border: 2px solid var(--primary);
+            color: var(--primary);
+            padding: 8px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        .filter-btn.active, .filter-btn:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        .nav-scroller {
+            display: flex;
+            overflow-x: auto;
+            gap: 10px;
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+            scrollbar-width: thin;
+        }
+
+        .nav-btn {
+            background: var(--white);
+            border: 1px solid #dcdcdc;
+            color: var(--primary);
+            padding: 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9em;
+            min-width: 140px;
+            text-align: center;
+            transition: 0.2s;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .nav-btn strong { display: block; margin-bottom: 5px; color: var(--accent); }
+        .nav-btn:hover { border-color: var(--accent); transform: translateY(-2px); }
+        .nav-btn.active {
+            background: var(--accent);
+            color: white;
+            border-color: var(--accent);
+        }
+        .nav-btn.active strong { color: white; }
+
+        /* --- GAME CARD --- */
+        .game-card {
+            background: var(--white);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+            position: relative;
+            min-height: 450px;
+        }
+
+        .score-badge {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: var(--warning);
+            color: var(--white);
+            padding: 8px 15px;
+            border-radius: 15px;
+            font-weight: bold;
+            box-shadow: 0 3px 6px rgba(0,0,0,0.1);
+        }
+
+        h2.topic-title { color: var(--primary); margin: 0 0 5px 0; font-size: 1.8em; }
+        
+        p.topic-trans {
+            color: #7f8c8d;
+            direction: rtl;
+            font-family: 'Tahoma', sans-serif;
+            font-size: 1.1em;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 15px;
+        }
+
+        /* --- TABS --- */
+        .tabs {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            background: #f0f3f4;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 600;
+            color: #555;
+            transition: 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .tab-btn.active { background: var(--primary); color: var(--white); }
+
+        /* --- GAME AREAS --- */
+        .game-area { display: none; animation: fadeIn 0.4s; }
+        .game-area.active { display: block; }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        .reading-box {
+            font-size: 1.3em;
+            line-height: 1.7;
+            color: #333;
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 12px;
+            border-left: 5px solid var(--accent);
+            text-align: left;
+            margin-bottom: 20px;
+        }
+
+        .action-btn {
+            background: var(--success);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+        .action-btn:hover { transform: scale(1.05); }
+
+        /* --- ORDER GAME --- */
+        .sortable-list { list-style: none; padding: 0; margin: 0 auto; max-width: 700px; }
+        .sortable-item {
+            background: white;
+            border: 2px solid #e0e0e0;
+            padding: 12px;
+            margin-bottom: 8px;
+            border-radius: 10px;
+            cursor: pointer;
+            text-align: left;
+            font-size: 1.1em;
+            transition: 0.2s;
+        }
+        .sortable-item:hover { border-color: var(--accent); background: #fbfbfb; }
+        .sortable-item.correct { background: #e8f8f5; border-color: var(--success); color: var(--success); pointer-events: none; }
+        .sortable-item.wrong { animation: shake 0.4s; border-color: var(--danger); background: #fdedec; }
+        @keyframes shake { 0%{transform:translateX(0)} 25%{transform:translateX(5px)} 75%{transform:translateX(-5px)} 100%{transform:translateX(0)} }
+
+        /* --- MULTIPLE CHOICE / TF --- */
+        .question-box {
+            background: #eaf2f8;
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            font-size: 1.2em;
+            color: var(--primary);
+        }
+        .options-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; max-width: 800px; margin: 0 auto; }
+        .option-card {
+            background: white;
+            border: 2px solid #bdc3c7;
+            padding: 15px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 1.1em;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 70px;
+            transition: 0.3s;
+        }
+        .option-card:hover { border-color: var(--accent); transform: translateY(-3px); }
+
+        .feedback-msg { margin-top: 20px; font-size: 1.2em; font-weight: bold; min-height: 30px; }
+
+        footer { background: #333; color: white; text-align: center; padding: 20px; margin-top: auto; }
+        .whatsapp-report-btn {
+            background-color: #25D366;
+            color: white;
+            padding: 12px 25px;
+            border-radius: 30px;
+            text-decoration: none;
+            font-weight: bold;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 15px;
+            font-size: 1.1em;
+        }
+        .whatsapp-report-btn:hover { background-color: #1ebe57; }
+
+        @media (max-width: 600px) {
+            .options-grid { grid-template-columns: 1fr; }
+            .brand-title { font-size: 1.5em; }
+            .welcome-card { width: 95%; padding: 20px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="welcomeScreen">
+        <div class="welcome-card">
+            <h1 style="color:var(--primary); margin-bottom:5px;">Welcome to SmartEdu</h1>
+            <p style="color:#7f8c8d; margin-top:0;">The White Knight Platform</p>
+            <div style="font-size:3em; margin:20px 0;">🎓</div>
+            <label style="color:#333; font-weight:bold; display:block; text-align:left;">Enter your Name:</label>
+            <input type="text" id="studentNameInput" class="welcome-input" placeholder="Student Name / اسم الطالب">
+            <button class="start-btn" onclick="startApp()">Start Learning 🚀</button>
+        </div>
+        <div style="margin-top:20px; opacity:0.7;">Mr. Alaa Al-Naggar</div>
+    </div>
+
+    <div id="appContent">
+        <header>
+            <div class="brand-title">SmartEdu المنصة التفاعلية</div>
+            <div style="color:var(--accent); font-weight:bold;">English Interactive Revision</div>
+            <div class="teacher-signature">👉 Mr. Alaa Al-Naggar</div>
+        </header>
+
+        <div class="container">
+            <div class="grade-filters">
+                <button class="filter-btn active" onclick="filterGrade('all')">All Grades</button>
+                <button class="filter-btn" onclick="filterGrade('Grade 4')">Grade 4</button>
+                <button class="filter-btn" onclick="filterGrade('Grade 5')">Grade 5</button>
+                <button class="filter-btn" onclick="filterGrade('Grade 6')">Grade 6</button>
+            </div>
+
+            <div class="nav-scroller" id="navContainer"></div>
+
+            <div class="game-card">
+                <div class="score-badge">Score: <span id="scoreVal">0</span></div>
+
+                <h2 class="topic-title" id="pTitle">Loading...</h2>
+                <p class="topic-trans" id="pTrans">...</p>
+
+                <div class="tabs">
+                    <button class="tab-btn active" onclick="setMode('read')">📖 Read</button>
+                    <button class="tab-btn" onclick="setMode('order')">🧩 Order</button>
+                    <button class="tab-btn" onclick="setMode('next')">⏭️ Next</button>
+                    <button class="tab-btn" onclick="setMode('tf')">✅ T/F</button>
+                </div>
+
+                <div id="readMode" class="game-area active">
+                    <div class="reading-box" id="fullText"></div>
+                    <button class="action-btn" onclick="speakText()">🔊 Listen</button>
+                </div>
+
+                <div id="orderMode" class="game-area">
+                    <p style="color:#666;">Click sentences in order:</p>
+                    <div id="sourceList" class="sortable-list"></div>
+                    <div style="margin-top:15px; border-top:1px dashed #ccc; padding-top:10px;">
+                        <strong>Your Text:</strong>
+                        <div id="targetList" class="reading-box" style="min-height:50px; padding:10px;"></div>
+                    </div>
+                    <button class="action-btn" style="background:var(--warning)" onclick="initOrderGame()">↺ Reset</button>
+                </div>
+
+                <div id="nextMode" class="game-area">
+                    <div class="question-box">
+                        <small style="color:#7f8c8d;">Current Sentence:</small><br>
+                        <strong id="nextGamePrompt"></strong>
+                    </div>
+                    <p>What comes next?</p>
+                    <div class="options-grid" id="nextOptions"></div>
+                    <div id="nextFeedback" class="feedback-msg"></div>
+                </div>
+
+                <div id="tfMode" class="game-area">
+                    <div class="question-box">
+                        <small style="color:#7f8c8d;">Current Sentence:</small><br>
+                        <strong id="tfPrompt"></strong>
+                    </div>
+                    <div class="question-box" style="background:white; border:2px dashed var(--accent);">
+                        <small style="color:var(--accent);">Is this the next sentence?</small><br>
+                        <strong id="tfCandidate"></strong>
+                    </div>
+                    <div class="options-grid">
+                        <button class="option-card" onclick="handleTF(true)" style="border-color:var(--success); color:var(--success); font-weight:bold;">YES (True)</button>
+                        <button class="option-card" onclick="handleTF(false)" style="border-color:var(--danger); color:var(--danger); font-weight:bold;">NO (False)</button>
+                    </div>
+                    <div id="tfFeedback" class="feedback-msg"></div>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <div style="font-size:1.4em; font-family:'Brush Script MT', cursive; color:var(--accent);">Mr. Alaa Al-Naggar</div>
+            <div>The White Knight Series</div>
+            <a href="#" onclick="sendWhatsapp()" class="whatsapp-report-btn">
+                📤 Send Score Report
+            </a>
+        </footer>
+    </div>
+
+    <script>
+        // --- DATA: ALL PARAGRAPHS FROM G4, G5, G6 ---
+        const library = [
+            // === GRADE 4 ===
+            { grade: "Grade 4", title: "At the Beach", arabic: "على الشاطئ", text: "I am at the beach with my family. I can see the blue sea and yellow sand. I can hear the sound of the waves. I can smell the fresh air. I can touch the soft sand.", sentences: ["I am at the beach with my family.", "I can see the blue sea and yellow sand.", "I can hear the sound of the waves.", "I can smell the fresh air.", "I can touch the soft sand."] },
+            { grade: "Grade 4", title: "My Healthy Habits", arabic: "عاداتي الصحية", text: "I have many healthy habits. I wash my hands before eating. I drink a lot of water every day. I sleep early at night. I exercise to keep my body strong.", sentences: ["I have many healthy habits.", "I wash my hands before eating.", "I drink a lot of water every day.", "I sleep early at night.", "I exercise to keep my body strong."] },
+            { grade: "Grade 4", title: "Food Helps My Body", arabic: "الطعام يساعد جسمي", text: "I eat healthy food to be strong. Fruits and vegetables give me vitamins. I like eating apples and carrots. Milk helps my bones grow.", sentences: ["I eat healthy food to be strong.", "Fruits and vegetables give me vitamins.", "I like eating apples and carrots.", "Milk helps my bones grow."] },
+            { grade: "Grade 4", title: "Helping Community", arabic: "مساعدة المجتمع", text: "I like to help my community. I volunteer at the community park. We plant new trees and flowers. We also collect trash to keep it clean.", sentences: ["I like to help my community.", "I volunteer at the community park.", "We plant new trees and flowers.", "We also collect trash to keep it clean."] },
+            { grade: "Grade 4", title: "My Country (Egypt)", arabic: "بلدي مصر", text: "I live in Egypt. It is a great country. The weather is good and sunny. Egyptian people are very kind and friendly. I am proud to be Egyptian.", sentences: ["I live in Egypt.", "It is a great country.", "The weather is good and sunny.", "Egyptian people are very kind and friendly.", "I am proud to be Egyptian."] },
+            { grade: "Grade 4", title: "Traditions", arabic: "التقاليد", text: "Egypt has beautiful traditions. In the Delta, farmers grow rice and cotton. We celebrate spring festivals together. We eat special food with our families.", sentences: ["Egypt has beautiful traditions.", "In the Delta, farmers grow rice and cotton.", "We celebrate spring festivals together.", "We eat special food with our families."] },
+            { grade: "Grade 4", title: "A Fun Day with Family", arabic: "يوم ممتع مع العائلة", text: "Dear Diary, today was a fun day. I went to the park with my family. We played football and ate ice cream. We were very happy.", sentences: ["Dear Diary, today was a fun day.", "I went to the park with my family.", "We played football and ate ice cream.", "We were very happy."] },
+            { grade: "Grade 4", title: "Traffic Problem", arabic: "مشكلة المرور", text: "Traffic is a big problem in the city. There are too many cars on the road. We should walk to school if it is near. Using buses helps reduce traffic.", sentences: ["Traffic is a big problem in the city.", "There are too many cars on the road.", "We should walk to school if it is near.", "Using buses helps reduce traffic."] },
+            { grade: "Grade 4", title: "Upper Egypt", arabic: "صعيد مصر", text: "Upper Egypt is in the south of Egypt. Farmers grow sugar cane there. People are famous for making pottery. Men usually wear Galabeyas.", sentences: ["Upper Egypt is in the south of Egypt.", "Farmers grow sugar cane there.", "People are famous for making pottery.", "Men usually wear Galabeyas."] },
+            { grade: "Grade 4", title: "Forest Park", arabic: "حديقة الغابة", text: "I visited the forest park yesterday. I saw many animals like monkeys. The monkeys were climbing the trees. I also saw huge elephants.", sentences: ["I visited the forest park yesterday.", "I saw many animals like monkeys.", "The monkeys were climbing the trees.", "I also saw huge elephants."] },
+            { grade: "Grade 4", title: "My Favorite Pet", arabic: "حيواني الأليف المفضل", text: "My favorite pet is the cat. It has soft fur and beautiful eyes. I feed it and play with it every day.", sentences: ["My favorite pet is the cat.", "It has soft fur and beautiful eyes.", "I feed it and play with it every day."] },
+            { grade: "Grade 4", title: "Red Sea Dugong", arabic: "أطوم البحر الأحمر", text: "The Red Sea Dugong is a sea animal. It eats sea grass from the sea floor. It is in danger because of pollution. We must protect it.", sentences: ["The Red Sea Dugong is a sea animal.", "It eats sea grass from the sea floor.", "It is in danger because of pollution.", "We must protect it."] },
+            { grade: "Grade 4", title: "Place I Like to Visit", arabic: "مكان أحب زيارته", text: "I like to visit the Pyramids in Giza. It is a very famous place. I can ride a camel there. I take nice photos with my friends.", sentences: ["I like to visit the Pyramids in Giza.", "It is a very famous place.", "I can ride a camel there.", "I take nice photos with my friends."] },
+            { grade: "Grade 4", title: "St. Catherine", arabic: "سانت كاترين", text: "St. Catherine is an amazing place. Many tourists go there to see the mountains. They take beautiful pictures. The weather is very cold there.", sentences: ["St. Catherine is an amazing place.", "Many tourists go there to see the mountains.", "They take beautiful pictures.", "The weather is very cold there."] },
+            { grade: "Grade 4", title: "Siwa Oasis", arabic: "واحة سيوة", text: "Siwa Oasis is in the Western Desert. It is famous for dates and olive oil. The weather is sunny and warm. You can swim in the Salt Lake.", sentences: ["Siwa Oasis is in the Western Desert.", "It is famous for dates and olive oil.", "The weather is sunny and warm.", "You can swim in the Salt Lake."] },
+            { grade: "Grade 4", title: "The Nile River", arabic: "نهر النيل", text: "The Nile is the longest river in the world. It runs through Egypt. We can see many boats on the river. The Nile gives us water for life.", sentences: ["The Nile is the longest river in the world.", "It runs through Egypt.", "We can see many boats on the river.", "The Nile gives us water for life."] },
+            { grade: "Grade 4", title: "My Future Job", arabic: "وظيفتي المستقبلية", text: "I want to be a doctor when I grow up. I want to help sick people. I will work in a big hospital. It is a very important job.", sentences: ["I want to be a doctor when I grow up.", "I want to help sick people.", "I will work in a big hospital.", "It is a very important job."] },
+            { grade: "Grade 4", title: "Heroes (Firefighters)", arabic: "الأبطال (رجال الإطفاء)", text: "Firefighters are heroes. They save people's lives from danger. They help others when there is a fire. We should respect them.", sentences: ["Firefighters are heroes.", "They save people's lives from danger.", "They help others when there is a fire.", "We should respect them."] },
+            { grade: "Grade 4", title: "Firefighter's Tools", arabic: "أدوات رجل الإطفاء", text: "The firefighter uses special tools. He uses water hoses to stop the fire. He uses ladders to reach high places. He drives a red fire truck.", sentences: ["The firefighter uses special tools.", "He uses water hoses to stop the fire.", "He uses ladders to reach high places.", "He drives a red fire truck."] },
+            { grade: "Grade 4", title: "Wildlife Photographer", arabic: "مصور الحياة البرية", text: "The wildlife photographer has an exciting job. He goes to the desert or the forest. He uses his camera to take photos. He takes pictures of lions and birds.", sentences: ["The wildlife photographer has an exciting job.", "He goes to the desert or the forest.", "He uses his camera to take photos.", "He takes pictures of lions and birds."] },
+
+            // === GRADE 5 ===
+            { grade: "Grade 5", title: "Trees in Our Life", arabic: "الأشجار في حياتنا", text: "Trees are very important in our life. A tree is a big plant with leaves and branches. Trees give us fruits, wood, and shade. They help us breathe clean air.", sentences: ["Trees are very important in our life.", "A tree is a big plant with leaves and branches.", "Trees give us fruits, wood, and shade.", "They help us breathe clean air."] },
+            { grade: "Grade 5", title: "My Favorite Recipe", arabic: "وصفتي المفضلة", text: "First, I boil the pasta. Then, I cook the rice and lentils. After that, I make the tomato sauce. Next, I mix everything together. Finally, I enjoy my delicious Koshari!", sentences: ["First, I boil the pasta.", "Then, I cook the rice and lentils.", "After that, I make the tomato sauce.", "Next, I mix everything together.", "Finally, I enjoy my delicious Koshari!"] },
+            { grade: "Grade 5", title: "How to Stay Healthy", arabic: "كيف تبقى بصحة جيدة", text: "I play sports every day to stay fit. Running and swimming make me strong. Eating fruits and vegetables is good for my body. Sports help me stay happy and healthy.", sentences: ["I play sports every day to stay fit.", "Running and swimming make me strong.", "Eating fruits and vegetables is good for my body.", "Sports help me stay happy and healthy."] },
+            { grade: "Grade 5", title: "Good Habits", arabic: "عادات جيدة", text: "In the past, I didn't eat many fruits. I watched too much TV. Now, I eat healthy food, play sports, and sleep early. These good habits make me strong.", sentences: ["In the past, I didn't eat many fruits.", "I watched too much TV.", "Now, I eat healthy food, play sports, and sleep early.", "These good habits make me strong."] },
+            { grade: "Grade 5", title: "Healthcare Heroes", arabic: "أبطال الرعاية الصحية", text: "Doctors and paramedics are real heroes. Doctors diagnose illnesses and treat patients. Paramedics work fast to save lives. They take people safely to hospitals.", sentences: ["Doctors and paramedics are real heroes.", "Doctors diagnose illnesses and treat patients.", "Paramedics work fast to save lives.", "They take people safely to hospitals."] },
+            { grade: "Grade 5", title: "Sports Help Us Fit", arabic: "الرياضة تساعدنا", text: "Sports help us stay fit and happy. They help us lose weight and make bones stronger. Playing football or swimming keeps bodies active. Sports give us energy.", sentences: ["Sports help us stay fit and happy.", "They help us lose weight and make bones stronger.", "Playing football or swimming keeps bodies active.", "Sports give us energy."] },
+            { grade: "Grade 5", title: "The Role of Sports", arabic: "دور الرياضة", text: "The role of sports is very important. Sports improve mental health and help us sleep better. When we play sports, we feel relaxed. Sports keep both body and mind strong.", sentences: ["The role of sports is very important.", "Sports improve mental health and help us sleep better.", "When we play sports, we feel relaxed.", "Sports keep both body and mind strong."] },
+            { grade: "Grade 5", title: "Sports & The Heart", arabic: "الرياضة والقلب", text: "Sports help the heart in many ways. They make our muscles stronger and increase energy. Running or swimming keeps the heart active. Sports help us feel fit and full of power.", sentences: ["Sports help the heart in many ways.", "They make our muscles stronger and increase energy.", "Running or swimming keeps the heart active.", "Sports help us feel fit and full of power."] },
+            { grade: "Grade 5", title: "The Two Frogs", arabic: "الضفدعان", text: "Two best friend frogs lived in a small pond. During summer, the pond started to dry up. They decided to look for a new home. They saw a deep well and thought before acting.", sentences: ["Two best friend frogs lived in a small pond.", "During summer, the pond started to dry up.", "They decided to look for a new home.", "They saw a deep well and thought before acting."] },
+            { grade: "Grade 5", title: "Visit the Beach", arabic: "زيارة الشاطئ", text: "I want to visit the beach with my friends. We can play games and swim in the sea. The weather will be sunny and nice. I love spending time with friends at the beach.", sentences: ["I want to visit the beach with my friends.", "We can play games and swim in the sea.", "The weather will be sunny and nice.", "I love spending time with friends at the beach."] },
+            { grade: "Grade 5", title: "The City I Like (Cairo)", arabic: "مدينتي المفضلة", text: "I like Cairo because it is a great city. I live in it with my family. I visit my grandparents every weekend. We have fun and enjoy beautiful places.", sentences: ["I like Cairo because it is a great city.", "I live in it with my family.", "I visit my grandparents every weekend.", "We have fun and enjoy beautiful places."] },
+            { grade: "Grade 5", title: "New Capital City", arabic: "العاصمة الإدارية", text: "The New Administrative Capital is a smart city. It has the Iconic Tower, the tallest in Africa. The city helps to reduce crowding in Cairo. It is clean and modern.", sentences: ["The New Administrative Capital is a smart city.", "It has the Iconic Tower, the tallest in Africa.", "The city helps to reduce crowding in Cairo.", "It is clean and modern."] },
+            { grade: "Grade 5", title: "Treasures of Egypt", arabic: "كنوز مصر", text: "Egypt has many treasures like the Pyramids. They are important because they show our history. We must keep them safe and clean. We should protect our ancient temples.", sentences: ["Egypt has many treasures like the Pyramids.", "They are important because they show our history.", "We must keep them safe and clean.", "We should protect our ancient temples."] },
+            { grade: "Grade 5", title: "How to Be Strong", arabic: "كيف تكون قوياً", text: "To be strong, we should never give up. We must work hard and believe in ourselves. Helping others makes us strong. True strength comes from patience and kindness.", sentences: ["To be strong, we should never give up.", "We must work hard and believe in ourselves.", "Helping others makes us strong.", "True strength comes from patience and kindness."] },
+            { grade: "Grade 5", title: "Keep Earth Safe", arabic: "حماية الأرض", text: "We can keep Earth safe by protecting nature. We must not cut trees or pollute water. Protecting animals and plants is important. Everyone should help make the world clean.", sentences: ["We can keep Earth safe by protecting nature.", "We must not cut trees or pollute water.", "Protecting animals and plants is important.", "Everyone should help make the world clean."] },
+            { grade: "Grade 5", title: "Egyptian Villages", arabic: "القرى المصرية", text: "Egyptian villages are calm and beautiful. The air is fresh, and the fields are green. People live a simple, peaceful life on farms. It is a great place to relax and enjoy nature.", sentences: ["Egyptian villages are calm and beautiful.", "The air is fresh, and the fields are green.", "People live a simple, peaceful life on farms.", "It is a great place to relax and enjoy nature."] },
+            { grade: "Grade 5", title: "Journey to New Place", arabic: "رحلة لمكان جديد", text: "I went on a journey to a new place. It was a nice experience, and I felt happy. I saw new things and met friendly people. I will never forget this wonderful trip.", sentences: ["I went on a journey to a new place.", "It was a nice experience, and I felt happy.", "I saw new things and met friendly people.", "I will never forget this wonderful trip."] },
+            { grade: "Grade 5", title: "Amazing Place Trip", arabic: "رحلة مذهلة", text: "Last week, I had a new experience. The weather was good and sunny. I took many photos and enjoyed my time. It was an amazing place to visit with family.", sentences: ["Last week, I had a new experience.", "The weather was good and sunny.", "I took many photos and enjoyed my time.", "It was an amazing place to visit with family."] },
+            { grade: "Grade 5", title: "Favorite Place Trip", arabic: "رحلة لمكان مفضل", text: "I went with my friends to my favorite place. It was a new and interesting experience. We played games and laughed a lot. We had a great day together.", sentences: ["I went with my friends to my favorite place.", "It was a new and interesting experience.", "We played games and laughed a lot.", "We had a great day together."] },
+
+            // === GRADE 6 ===
+            { grade: "Grade 6", title: "A Day in Egypt", arabic: "يوم في مصر", text: "A day in Egypt is always special. People can buy souvenirs from Khan El Khalili. They enjoy walking in the old streets. They can visit ancient sites like the Pyramids. Tourists take photos.", sentences: ["A day in Egypt is always special.", "People can buy souvenirs from Khan El Khalili.", "They enjoy walking in the old streets.", "They can visit ancient sites like the Pyramids.", "Tourists take photos."] },
+            { grade: "Grade 6", title: "Ras Mohamed", arabic: "رأس محمد", text: "Ras Mohamed is one of the most beautiful places. It is a protected area with clean and safe beaches. The landscape is amazing. Visitors can see colorful coral reefs.", sentences: ["Ras Mohamed is one of the most beautiful places.", "It is a protected area with clean and safe beaches.", "The landscape is amazing.", "Visitors can see colorful coral reefs."] },
+            { grade: "Grade 6", title: "Life in the Village", arabic: "الحياة في القرية", text: "Life in the village is simple and peaceful. Farmers work hard to harvest the crops. Fishermen catch fish using small nets. People live close to nature enjoying fresh air.", sentences: ["Life in the village is simple and peaceful.", "Farmers work hard to harvest the crops.", "Fishermen catch fish using small nets.", "People live close to nature enjoying fresh air."] },
+            { grade: "Grade 6", title: "School Activities", arabic: "الأنشطة المدرسية", text: "Every day at school is full of activities. We start with the morning line. We sing the national anthem. Then we study subjects like English. At break time, we play in the yard.", sentences: ["Every day at school is full of activities.", "We start with the morning line.", "We sing the national anthem.", "Then we study subjects like English.", "At break time, we play in the yard."] },
+            { grade: "Grade 6", title: "Email: Visit Aswan", arabic: "ايميل: زيارة أسوان", text: "To: myfriend@email.com Subject: Visit Aswan. I invite you to visit Aswan. It is beautiful. We can see the Nile and the High Dam.", sentences: ["To: myfriend@email.com Subject: Visit Aswan.", "I invite you to visit Aswan.", "It is beautiful.", "We can see the Nile and the High Dam."] },
+            { grade: "Grade 6", title: "Our Beloved Country", arabic: "بلدنا الحبيب", text: "Egypt is our beloved country. It is famous for the River Nile and Pyramids. People from all over the world visit Egypt. Egyptians are kind. We must work hard to make Egypt better.", sentences: ["Egypt is our beloved country.", "It is famous for the River Nile and Pyramids.", "People from all over the world visit Egypt.", "Egyptians are kind.", "We must work hard to make Egypt better."] },
+            { grade: "Grade 6", title: "How Plants Help", arabic: "كيف تساعد النباتات", text: "Plants help people and the environment. They give us food, fruits, and vegetables. Plants also provide clean air by making oxygen. They give shade and beauty. Trees protect the soil.", sentences: ["Plants help people and the environment.", "They give us food, fruits, and vegetables.", "Plants also provide clean air by making oxygen.", "They give shade and beauty.", "Trees protect the soil."] },
+            { grade: "Grade 6", title: "Importance of Plants", arabic: "أهمية النباتات", text: "Plants are very important in our life. They provide oxygen for people and animals. They make the world beautiful. Farmers grow many useful plants. Without plants, life is impossible.", sentences: ["Plants are very important in our life.", "They provide oxygen for people and animals.", "They make the world beautiful.", "Farmers grow many useful plants.", "Without plants, life is impossible."] },
+            { grade: "Grade 6", title: "School Sports Day", arabic: "اليوم الرياضي", text: "The school sports day is a very exciting event. Students play games like running and football. Teachers and parents come to watch. It teaches us teamwork. Everyone feels happy.", sentences: ["The school sports day is a very exciting event.", "Students play games like running and football.", "Teachers and parents come to watch.", "It teaches us teamwork.", "Everyone feels happy."] },
+            { grade: "Grade 6", title: "Healthy Food", arabic: "الطعام الصحي", text: "Healthy food is very important. We should eat fresh food every day. Vegetables and fruit give us vitamins. Proteins like fish help muscles grow. Eating healthy food makes us active.", sentences: ["Healthy food is very important.", "We should eat fresh food every day.", "Vegetables and fruit give us vitamins.", "Proteins like fish help muscles grow.", "Eating healthy food makes us active."] },
+            { grade: "Grade 6", title: "The Role of School", arabic: "دور المدرسة", text: "The school plays an important role in education. Students learn good morals like honesty. Teachers guide us to be better people. We study subjects. The school prepares us for a bright future.", sentences: ["The school plays an important role in education.", "Students learn good morals like honesty.", "Teachers guide us to be better people.", "We study subjects.", "The school prepares us for a bright future."] },
+            { grade: "Grade 6", title: "Email: The Museum", arabic: "ايميل: المتحف", text: "To: mostafa@yahoo.com Subject: Visit to Museum. Yesterday I visited the Museum. It was amazing! I saw artifacts, jewelry, and mummies.", sentences: ["To: mostafa@yahoo.com Subject: Visit to Museum.", "Yesterday I visited the Museum.", "It was amazing!", "I saw artifacts, jewelry, and mummies."] },
+            { grade: "Grade 6", title: "My Family", arabic: "عائلتي", text: "My family is very important to me. It has five persons. My father works hard to make us happy. We spend time together every day. I feel safe and happy with my family.", sentences: ["My family is very important to me.", "It has five persons.", "My father works hard to make us happy.", "We spend time together every day.", "I feel safe and happy with my family."] },
+            { grade: "Grade 6", title: "Egypt's Materials", arabic: "مواد مصر", text: "Egypt is famous for using different materials. Egyptians used stones to build temples. They made jewelry from colored stones. Papyrus was for writing. Linen was used for clothes.", sentences: ["Egypt is famous for using different materials.", "Egyptians used stones to build temples.", "They made jewelry from colored stones.", "Papyrus was for writing.", "Linen was used for clothes."] },
+            { grade: "Grade 6", title: "Clean Classroom", arabic: "فصل نظيف", text: "We should keep our classroom clean. We must throw rubbish in the bin. We must keep desks and walls tidy. We can decorate the classroom. A clean classroom makes us happy.", sentences: ["We should keep our classroom clean.", "We must throw rubbish in the bin.", "We must keep desks and walls tidy.", "We can decorate the classroom.", "A clean classroom makes us happy."] },
+            { grade: "Grade 6", title: "If I Had Gold", arabic: "لو كان لدي ذهب", text: "If I had a lot of gold, I would keep some of it. I would use part of it to help my family. I would give money to poor people. I would help build schools. I would use it wisely.", sentences: ["If I had a lot of gold, I would keep some of it.", "I would use part of it to help my family.", "I would give money to poor people.", "I would help build schools.", "I would use it wisely."] },
+            { grade: "Grade 6", title: "Diary: A Tourist", arabic: "يوميات: سائح", text: "Date: November 20th. Dear Diary, Today I met a tourist in Aswan. He was friendly. I told him about the River Nile. We talked about Egyptian history.", sentences: ["Date: November 20th.", "Dear Diary, Today I met a tourist in Aswan.", "He was friendly.", "I told him about the River Nile.", "We talked about Egyptian history."] },
+            { grade: "Grade 6", title: "Ways to Save Water", arabic: "طرق توفير المياه", text: "Water is very important in our life. We must save water every day. Close the tap when you brush your teeth. Farmers can water plants carefully. If we save water, we protect our future.", sentences: ["Water is very important in our life.", "We must save water every day.", "Close the tap when you brush your teeth.", "Farmers can water plants carefully.", "If we save water, we protect our future."] },
+            { grade: "Grade 6", title: "How to Be Healthy", arabic: "كيف تكون صحياً", text: "To be healthy, we must eat healthy food. We should drink clean water every day. We must do exercise like running. Sleeping well is important. Good health helps us enjoy life.", sentences: ["To be healthy, we must eat healthy food.", "We should drink clean water every day.", "We must do exercise like running.", "Sleeping well is important.", "Good health helps us enjoy life."] },
+            { grade: "Grade 6", title: "Tourism in Egypt", arabic: "السياحة في مصر", text: "Tourists like to visit Egypt. They can see the Pyramids and the Sphinx. Egypt has wonderful museums and temples. Tourists enjoy the sunny weather. Egypt is a great place to visit.", sentences: ["Tourists like to visit Egypt.", "They can see the Pyramids and the Sphinx.", "Egypt has wonderful museums and temples.", "Tourists enjoy the sunny weather.", "Egypt is a great place to visit."] },
+            { grade: "Grade 6", title: "Studying at University", arabic: "الدراسة في الجامعة", text: "I want to study at university. I would like to choose a good faculty. It will help me learn more. It prepares me for my future job. Education is important for success.", sentences: ["I want to study at university.", "I would like to choose a good faculty.", "It will help me learn more.", "It prepares me for my future job.", "Education is important for success."] },
+            { grade: "Grade 6", title: "A Football Match", arabic: "مباراة كرة قدم", text: "I watched a nice football match last week. Our school team played well. The players showed great teamwork. Many students cheered for the team. I was very happy when we won.", sentences: ["I watched a nice football match last week.", "Our school team played well.", "The players showed great teamwork.", "Many students cheered for the team.", "I was very happy when we won."] },
+            { grade: "Grade 6", title: "Life Without Water", arabic: "الحياة بلا ماء", text: "Life is very difficult without water. We need water to drink and cook. Farmers use water to grow crops. We must save every drop of water. It is precious for our future.", sentences: ["Life is very difficult without water.", "We need water to drink and cook.", "Farmers use water to grow crops.", "We must save every drop of water.", "It is precious for our future."] },
+            { grade: "Grade 6", title: "Healthy Habits", arabic: "العادات الصحية", text: "Healthy habits are very important. We should eat healthy food like fruit. Doing exercise makes our bodies strong. We must sleep well at night. Healthy habits help us live happily.", sentences: ["Healthy habits are very important.", "We should eat healthy food like fruit.", "Doing exercise makes our bodies strong.", "We must sleep well at night.", "Healthy habits help us live happily."] },
+            { grade: "Grade 6", title: "A School Trip", arabic: "رحلة مدرسية", text: "Last week, our class went on a school trip. We went to the Grand Egyptian Museum. We saw many wonderful statues. Our teacher explained the history. It was an amazing trip.", sentences: ["Last week, our class went on a school trip.", "We went to the Grand Egyptian Museum.", "We saw many wonderful statues.", "Our teacher explained the history.", "It was an amazing trip."] },
+            { grade: "Grade 6", title: "A Day at the Beach", arabic: "يوم على الشاطئ", text: "I had a wonderful day at the beach. We played in the sand and built a castle. I swam in the sea. The weather was perfect. It was a very happy day.", sentences: ["I had a wonderful day at the beach.", "We played in the sand and built a castle.", "I swam in the sea.", "The weather was perfect.", "It was a very happy day."] },
+            { grade: "Grade 6", title: "Email: New Mobile", arabic: "ايميل: هاتف جديد", text: "To: adel@yahoo.com Subject: New Mobile. I am very happy today. I have a new phone. It is modern and easy to use. I love it.", sentences: ["To: adel@yahoo.com Subject: New Mobile.", "I am very happy today.", "I have a new phone.", "It is modern and easy to use.", "I love it."] },
+            { grade: "Grade 6", title: "My Best Friend", arabic: "صديقي المفضل", text: "My best friend is Omar. He is very kind and helpful. We sit together in class. Omar helps me with my homework. I am very happy to have him as my friend.", sentences: ["My best friend is Omar.", "He is very kind and helpful.", "We sit together in class.", "Omar helps me with my homework.", "I am very happy to have him as my friend."] },
+            { grade: "Grade 6", title: "Future Hopes", arabic: "آمال المستقبل", text: "In the future, I hope to be a teacher. I want to help students learn English. I hope to travel to many countries. I want to learn about different cultures. I wish to live a happy life.", sentences: ["In the future, I hope to be a teacher.", "I want to help students learn English.", "I hope to travel to many countries.", "I want to learn about different cultures.", "I wish to live a happy life."] },
+            { grade: "Grade 6", title: "A Visit to the Zoo", arabic: "زيارة لحديقة الحيوان", text: "Last week, I visited the zoo. We saw lions, giraffes, and monkeys. I liked the monkeys because they were funny. We took photos and had lunch. It was a wonderful day.", sentences: ["Last week, I visited the zoo.", "We saw lions, giraffes, and monkeys.", "I liked the monkeys because they were funny.", "We took photos and had lunch.", "It was a wonderful day."] }
+        ];
+
+        // --- GLOBAL VARIABLES ---
+        let filteredLibrary = [...library];
+        let currentIndex = 0;
+        let score = 0;
+        let studentName = "";
+
+        // Game specific variables
+        let currentOrderIndex = 0;
+        let nextGameIndex = 0;
+        let tfGameIndex = 0;
+        let tfIsCorrect = false;
+
+        // --- WELCOME SCREEN LOGIC ---
+        function startApp() {
+            const name = document.getElementById('studentNameInput').value.trim();
+            if(!name) {
+                alert("Please enter your name to continue!");
+                return;
+            }
+            studentName = name;
+            document.getElementById('welcomeScreen').style.display = 'none';
+            document.getElementById('appContent').style.display = 'flex';
+            
+            // Init
+            filterGrade('all');
+        }
+
+        function filterGrade(grade) {
+            document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+            // Find button with specific onclick text if called via JS, or event target
+            if(event && event.target) event.target.classList.add('active');
+            
+            if(grade === 'all') {
+                filteredLibrary = [...library];
+            } else {
+                filteredLibrary = library.filter(item => item.grade === grade);
+            }
+            renderNav();
+            if(filteredLibrary.length > 0) loadParagraph(0);
+        }
+
+        function renderNav() {
+            const container = document.getElementById('navContainer');
+            container.innerHTML = '';
+            filteredLibrary.forEach((item, index) => {
+                const btn = document.createElement('button');
+                btn.className = `nav-btn ${index === 0 ? 'active' : ''}`;
+                btn.innerHTML = `<strong>${item.grade}</strong>${item.title}`;
+                btn.onclick = () => {
+                    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    loadParagraph(index);
+                };
+                container.appendChild(btn);
+            });
+        }
+
+        function loadParagraph(index) {
+            currentIndex = index;
+            const data = filteredLibrary[index];
+            document.getElementById('pTitle').innerHTML = `${data.title} <span style="font-size:0.6em; background:var(--accent); color:white; padding:2px 6px; border-radius:4px; vertical-align:middle;">${data.grade}</span>`;
+            document.getElementById('pTrans').innerText = data.arabic;
+            document.getElementById('fullText').innerText = data.text;
+            
+            // Clear games
+            document.getElementById('targetList').innerHTML = '';
+            document.getElementById('nextFeedback').innerText = '';
+            document.getElementById('tfFeedback').innerText = '';
+            
+            setMode('read');
+        }
+
+        function setMode(modeId) {
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            // Highlight active tab logic simplified
+            const tabs = document.querySelectorAll('.tab-btn');
+            if(modeId === 'read') tabs[0].classList.add('active');
+            if(modeId === 'order') tabs[1].classList.add('active');
+            if(modeId === 'next') tabs[2].classList.add('active');
+            if(modeId === 'tf') tabs[3].classList.add('active');
+
+            document.querySelectorAll('.game-area').forEach(div => div.classList.remove('active'));
+            document.getElementById(`${modeId}Mode`).classList.add('active');
+
+            if(modeId === 'order') initOrderGame();
+            if(modeId === 'next') initNextGame();
+            if(modeId === 'tf') initTFGame();
+        }
+
+        function addScore(points) {
+            score += points;
+            const el = document.getElementById('scoreVal');
+            el.innerText = score;
+            el.style.transform = "scale(1.4)";
+            setTimeout(() => el.style.transform = "scale(1)", 200);
+        }
+
+        function sendWhatsapp() {
+            const phone = "201500073600";
+            const text = `Hello Mr. Alaa Al-Naggar, this is ${studentName}. I have practiced on the SmartEdu platform and my total score is ${score} points!`;
+            const url = `https://wa.me/${phone}?text=${encodeURIComponent(text)}`;
+            window.open(url, '_blank');
+        }
+
+        function speakText(txt) {
+            const textToRead = txt || filteredLibrary[currentIndex].text;
+            window.speechSynthesis.cancel();
+            const u = new SpeechSynthesisUtterance(textToRead);
+            u.lang = 'en-US';
+            u.rate = 0.9;
+            window.speechSynthesis.speak(u);
+        }
+
+        // --- ORDER GAME ---
+        function initOrderGame() {
+            currentOrderIndex = 0;
+            const data = filteredLibrary[currentIndex];
+            const source = document.getElementById('sourceList');
+            const target = document.getElementById('targetList');
+            source.innerHTML = '';
+            target.innerHTML = '';
+
+            let shuffled = [...data.sentences].sort(() => Math.random() - 0.5);
+            shuffled.forEach(s => {
+                const li = document.createElement('li');
+                li.className = 'sortable-item';
+                li.innerText = s;
+                li.onclick = () => checkOrder(s, li);
+                source.appendChild(li);
+            });
+        }
+
+        function checkOrder(text, el) {
+            const data = filteredLibrary[currentIndex];
+            if(text === data.sentences[currentOrderIndex]) {
+                el.style.opacity = '0';
+                setTimeout(() => el.remove(), 200);
+                
+                const p = document.createElement('div');
+                p.innerText = text;
+                p.style.borderBottom = "1px solid #ddd";
+                p.style.padding = "5px 0";
+                document.getElementById('targetList').appendChild(p);
+                
+                addScore(10);
+                speakText(text);
+                currentOrderIndex++;
+
+                if(currentOrderIndex === data.sentences.length) {
+                    const win = document.createElement('div');
+                    win.innerHTML = "<br><strong style='color:green'>🎉 Excellent! Paragraph Completed.</strong>";
+                    document.getElementById('targetList').appendChild(win);
+                }
+            } else {
+                el.classList.add('wrong');
+                speakText("Try again");
+                setTimeout(() => el.classList.remove('wrong'), 500);
+            }
+        }
+
+        // --- NEXT GAME ---
+        function initNextGame() {
+            nextGameIndex = 0;
+            renderNextStep();
+        }
+
+        function renderNextStep() {
+            const data = filteredLibrary[currentIndex];
+            const feedback = document.getElementById('nextFeedback');
+            feedback.innerText = '';
+
+            if(nextGameIndex >= data.sentences.length - 1) {
+                document.getElementById('nextGamePrompt').innerText = "Game Completed!";
+                document.getElementById('nextOptions').innerHTML = '';
+                return;
+            }
+
+            const current = data.sentences[nextGameIndex];
+            const correct = data.sentences[nextGameIndex + 1];
+            document.getElementById('nextGamePrompt').innerText = current;
+
+            // Distractor
+            let r = (currentIndex + 1) % filteredLibrary.length;
+            let distractor = filteredLibrary[r].sentences[0];
+            let opts = [correct, distractor].sort(() => Math.random() - 0.5);
+
+            const container = document.getElementById('nextOptions');
+            container.innerHTML = '';
+            opts.forEach(opt => {
+                const btn = document.createElement('div');
+                btn.className = 'option-card';
+                btn.innerText = opt;
+                btn.onclick = () => {
+                    if(opt === correct) {
+                        btn.style.background = "#d5f5e3";
+                        btn.style.borderColor = "var(--success)";
+                        feedback.innerText = "✅ Correct!";
+                        feedback.style.color = "green";
+                        addScore(5);
+                        nextGameIndex++;
+                        setTimeout(renderNextStep, 1000);
+                    } else {
+                        btn.style.background = "#fadbd8";
+                        feedback.innerText = "❌ Incorrect.";
+                        feedback.style.color = "red";
+                    }
+                };
+                container.appendChild(btn);
+            });
+        }
+
+        // --- T/F GAME ---
+        function initTFGame() {
+            tfGameIndex = 0;
+            renderTFStep();
+        }
+
+        function renderTFStep() {
+            const data = filteredLibrary[currentIndex];
+            const feedback = document.getElementById('tfFeedback');
+            feedback.innerText = '';
+
+            if(tfGameIndex >= data.sentences.length - 1) {
+                document.getElementById('tfPrompt').innerText = "Game Completed!";
+                document.getElementById('tfCandidate').innerText = '';
+                return;
+            }
+
+            document.getElementById('tfPrompt').innerText = data.sentences[tfGameIndex];
+            const correct = data.sentences[tfGameIndex + 1];
+            
+            tfIsCorrect = Math.random() > 0.5;
+            if(tfIsCorrect) {
+                document.getElementById('tfCandidate').innerText = correct;
+            } else {
+                let r = (currentIndex + 2) % filteredLibrary.length;
+                let fake = filteredLibrary[r].sentences[0];
+                document.getElementById('tfCandidate').innerText = fake;
+            }
+        }
+
+        function handleTF(choice) {
+            const fb = document.getElementById('tfFeedback');
+            if(choice === tfIsCorrect) {
+                fb.innerText = "✅ Correct!";
+                fb.style.color = "green";
+                addScore(5);
+                tfGameIndex++;
+                setTimeout(renderTFStep, 1000);
+            } else {
+                fb.innerText = "❌ Wrong.";
+                fb.style.color = "red";
+            }
+        }
+    </script>
+</body>
+</html>
